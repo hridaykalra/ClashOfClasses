@@ -47,7 +47,7 @@ POSTGRES_USER=${{Postgres.PGUSER}}
 POSTGRES_PASSWORD=${{Postgres.PGPASSWORD}}
 ```
 
-Set the app service's pre-deploy command to `python manage.py migrate --noinput`. Once deployed, run `railway ssh --service clashofclasses` and then `python manage.py create_coordinator coordinator` inside the service. For the demo, also run `python manage.py seed_demo` on a fresh database, sign in at `/login/` and choose **Publish** for the demo semester. Its published master timetable is at `/published/demo-term/`.
+The Docker startup script runs database migrations on Railway before starting Gunicorn. Once deployed, run `railway ssh --service clashofclasses` and then `python manage.py create_coordinator coordinator` inside the service. For the demo, also run `python manage.py seed_demo` on a fresh database, sign in at `/login/` and choose **Publish** for the demo semester. Its published master timetable is at `/published/demo-term/`.
 
 [Railway deployment guide](https://docs.railway.com/cli/deploying) · [Pre-deploy commands](https://docs.railway.com/deployments/pre-deploy-command)
 

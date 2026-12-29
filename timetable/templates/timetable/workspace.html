@@ -1,0 +1,50 @@
+{% extends "timetable/base.html" %}
+{% load static %}
+{% block body %}
+<header class="app-header">
+  <div class="brand"><span class="brand-icon" aria-hidden="true">▦</span> ClashOFClasses</div>
+  <div class="header-actions">
+    <div class="seg" aria-label="Workspace mode">
+      <button id="edit" type="button">Editor</button>
+      <button id="make" type="button" class="on">Maker</button>
+    </div>
+    <button id="undo" type="button" title="Ctrl or Cmd+Z" disabled>↶ Undo</button>
+    <button id="views" type="button">Views</button>
+    <button id="tools" type="button">Tools</button>
+    <button id="publish" type="button" class="pri">Publish</button>
+    <form method="post" action="{% url 'logout' %}" id="signout">{% csrf_token %}
+      <button type="submit" title="{{ request.user.get_username }}">Sign out</button>
+    </form>
+  </div>
+</header>
+<nav class="filters" aria-label="Timetable scope">
+  <label>Academic year<select id="academic-year" aria-label="Academic year"></select></label>
+  <label>Semester<select id="term" aria-label="Semester"></select></label>
+  <label>Branch<select id="branch" aria-label="Branch"></select></label>
+  <label>Year<select id="year" aria-label="Year"></select></label>
+  <label>Class or section<select id="section" aria-label="Class or section"></select></label>
+  <button id="structure" type="button">Manage classes</button>
+  <span class="sp"></span><span id="revision" class="hint" aria-live="polite"></span>
+</nav>
+<main class="workspace">
+  <aside class="roster" aria-label="Teacher roster">
+    <div class="roster-top">
+      <h2>Teacher roster</h2>
+      <div class="roster-actions">
+        <button id="add-teacher" type="button" class="pri">+ Add new</button>
+        <button id="import-teacher" type="button">Import</button>
+      </div>
+      <input id="teacher-search" type="search" placeholder="Search name, subject or number" aria-label="Search roster">
+    </div>
+    <div class="list" id="roster-list"></div>
+  </aside>
+  <section class="ws" id="workspace" aria-label="Timetable workspace" aria-busy="true">
+    <p class="hint">Loading the timetable…</p>
+  </section>
+</main>
+<div id="status" class="status" role="status" hidden></div>
+<div id="slot-popover" class="slot-popover" role="alert" hidden></div>
+<dialog id="dialog" aria-labelledby="dialog-title"></dialog>
+<input id="backup-file" type="file" accept=".json,application/json" hidden>
+<script type="module" src="{% static 'timetable/app.js' %}"></script>
+{% endblock %}

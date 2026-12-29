@@ -1,0 +1,67 @@
+{% extends "timetable/base.html" %}
+{% load static %}
+{% block title %}{{ title }} · ClashOFClasses{% endblock %}
+{% block body %}
+<header class="app-header">
+  <div class="brand"><span class="brand-icon" aria-hidden="true">▦</span> ClashOFClasses</div>
+  <div class="header-actions">
+    {% if draft %}<a class="button" href="{% url 'workspace' %}">Coordinator workspace</a>{% endif %}
+    <button id="print-schedule" type="button">Print</button>
+  </div>
+</header>
+<main class="schedule-page">
+  <section class="card view-heading">
+    <p class="hint">{% if term.academic_year %}{{ term.academic_year }} · {% endif %}{{ term.name }} · {% if draft %}Draft preview{% else %}Published {{ published_at|date:"j M Y, g:i A T" }}{% endif %}</p>
+    <h1>{{ title }}</h1>
+  </section>
+  {% for grid in grids %}
+    <section class="card readonly-card">
+      {% if grid.title %}<h2>{{ grid.title }}</h2>{% endif %}
+      <div class="grid-scroll viewer-scroll" tabindex="0" aria-label="Scrollable weekly grid">
+        <table class="viewer-grid" style="--minimum-grid-width:{{ grid.minimum_width }}px">
+          <colgroup><col class="viewer-day">
+            {% for header in grid.headers %}<col{% if header.break %} class="viewer-break"{% endif %}>{% endfor %}
+          </colgroup>
+          <thead><tr><th scope="col" class="hd">Day</th>
+          {% for header in grid.headers %}
+            {% if header.break %}
+              <th scope="col" class="hd viewer-break">Lunch</th>
+            {% else %}
+              <th scope="col" class="hd">{% if header.number %}<b>P{{ header.number }}</b>{% endif %}
+              <span>{{ header.label }}</span></th>
+            {% endif %}
+          {% endfor %}</tr></thead>
+          <tbody>
+            {% for row in grid.rows %}
+              <tr><th scope="row" class="hd">{{ row.day }}</th>
+              {% for cell in row.cells %}
+                {% if cell.break %}
+                  <td class="brk viewer-break"></td>
+                {% else %}
+                  <td colspan="{{ cell.span }}">
+                    {% if cell.session %}
+                      <div class="slot full" style="--lecture-hue:{{ cell.session.hue }}">
+                        <b class="slot-title">{{ cell.session.subject }}</b>
+                        <span>{{ cell.session.teacher }}</span>
+                        {% if cell.session.room %}<i class="room-line">{{ cell.session.room }}</i>{% endif %}
+                        {% if cell.session.class_label %}<small>{{ cell.session.class_label }}</small>{% endif %}
+                      </div>
+                    {% elif cell.merged %}
+                      <div class="slot lab-empty"><b>Merged block</b></div>
+                    {% else %}
+                      <div class="slot"></div>
+                    {% endif %}
+                  </td>
+                {% endif %}
+              {% endfor %}</tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+    </section>
+  {% empty %}
+    <section class="card"><p>No timetable entries yet.</p></section>
+  {% endfor %}
+</main>
+<script type="module" src="{% static 'timetable/print.js' %}"></script>
+{% endblock %}

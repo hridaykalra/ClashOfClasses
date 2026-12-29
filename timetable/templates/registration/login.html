@@ -1,0 +1,15 @@
+{% extends "timetable/base.html" %}
+{% block title %}Sign in · ClashOFClasses{% endblock %}
+{% block body %}
+<main class="login-layout">
+  <section class="card login-card" aria-labelledby="login-title">
+    <div class="brand"><span class="brand-icon" aria-hidden="true">▦</span> ClashOFClasses</div>
+    <h1 id="login-title">Coordinator sign-in</h1>
+    <form method="post">{% csrf_token %}
+      {{ form.as_p }}
+      {% if next %}<input type="hidden" name="next" value="{{ next }}">{% endif %}
+      <button class="pri" type="submit">Sign in</button>
+    </form>
+  </section>
+</main>
+{% endblock %}

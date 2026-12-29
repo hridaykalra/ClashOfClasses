@@ -2,9 +2,11 @@ from concurrent.futures import ThreadPoolExecutor
 from copy import deepcopy
 from threading import Barrier
 from unittest import skipUnless
+from unittest.mock import patch
 
 from django.contrib.auth import get_user_model
 from django.contrib.auth.models import Permission
+from django.core.management import CommandError, call_command
 from django.db import connection, connections
 from django.test import Client, SimpleTestCase, TestCase, TransactionTestCase
 
@@ -306,6 +308,22 @@ class CoordinatorTests(TestCase):
         self.assertContains(teacher, "Data Structures")
         self.assertContains(teacher, "Algorithms")
         self.assertNotContains(teacher, "Computer Networks")
+
+    def test_demo_bootstrap_is_idempotent_and_preserves_existing_credentials(self):
+        self.user.username = "fixture-coordinator"
+        self.user.save(update_fields=["username"])
+        with patch.dict("os.environ", {"CLASHOFCLASSES_DEMO_PASSWORD": "new-demo-test-password"}):
+            call_command("bootstrap_demo", verbosity=0)
+            call_command("bootstrap_demo", verbosity=0)
+        model = get_user_model()
+        account = model.objects.get(username="coordinator")
+        self.assertTrue(account.check_password("new-demo-test-password"))
+        self.assertTrue(account.has_perm("timetable.coordinate_timetables"))
+        with patch.dict("os.environ", {"CLASHOFCLASSES_DEMO_PASSWORD": "different-demo-password"}):
+            with self.assertRaises(CommandError):
+                call_command("bootstrap_demo", verbosity=0)
+        account.refresh_from_db()
+        self.assertTrue(account.check_password("new-demo-test-password"))
 
     def test_publication_isolation_in_all_views(self):
         visitor = Client()

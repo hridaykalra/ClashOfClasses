@@ -243,13 +243,14 @@ function gridMarkup(row) {
     const lunch = g.lunchMins && g.lunchAfter > 0 && g.lunchAfter < g.periods ? g.lunchAfter : 0;
     const columns = periods(g).flatMap((range, i) => i === lunch - 1
         ? [{i, range}, {break:true}] : [{i, range}]);
-    let body = columns.map((entry, i) => entry.break
+    let body = '<div class="hd day-label grid-corner" style="grid-column:1;grid-row:1">Day</div>';
+    body += columns.map((entry, i) => entry.break
         ? `<div class="hd" title="Lunch" style="grid-row:1;grid-column:${i+2}">☕</div>`
         : `<div class="tm" style="text-align:center;grid-row:1;grid-column:${i+2}">
            <b>P${entry.i+1}</b>${entry.range.map(format).join("–")}</div>`).join("");
     g.days.forEach((day,i) => {
         const gridRow = i + 2;
-        body += `<div class="hd" style="grid-column:1;grid-row:${gridRow};align-self:center">${weekdays[day]}</div>`;
+        body += `<div class="hd day-label" style="grid-column:1;grid-row:${gridRow}">${weekdays[day]}</div>`;
         columns.forEach((entry,j) => {
             const col = j + 2;
             if (entry.break) {
@@ -269,14 +270,14 @@ function gridMarkup(row) {
           ${btn("auto", "Auto-fill", 'class="pri"')}${btn("clear-all", "Clear all")}
         </div>` : ""}
       </div>
-      <p class="hint">${mode === "make" ? "Drag a teacher to a period, or tap a teacher and then a period. Right-click a lecture to set its room." : "Switch to Maker to schedule teachers."}</p>
+      <p class="hint">${mode === "make" ? '<span class="pointer-help">Drag a teacher to a period, or tap a teacher and then a period. Right-click a lecture to set its room.</span><span class="touch-help">Tap a teacher, then tap a period. Tap a booked lecture to change its room.</span>'  : "Switch to Maker to schedule teachers."}</p>
       ${mode === "make" ? `<div class="selection-bar noprint">
         ${btn("select-mode", selecting ? "Done selecting" : "Select periods", `aria-pressed="${selecting}"`)}
         ${selection.size ? `<span>${selection.size} selected</span>${btn("merge","Merge")}${btn("unmerge","Unmerge")}
         ${btn("empty","Empty")}${btn("deselect","Deselect")}` : ""}
       </div>` : ""}
       <div class="grid-scroll" data-section="${esc(row.id)}" tabindex="0" aria-label="Scrollable weekly grid"><div class="grid"
-        style="grid-template-columns:54px ${columns.map((c) => c.break ? "29px" : "minmax(106px,1fr)").join(" ")}">${body}</div></div>
+        style="grid-template-columns:54px ${columns.map((c) => c.break ? "29px" : "minmax(var(--period-min, 106px),1fr)").join(" ")}">${body}</div></div>
     </div>`;
 }
 

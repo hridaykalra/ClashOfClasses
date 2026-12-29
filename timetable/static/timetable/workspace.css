@@ -1,5 +1,5 @@
 :root{--bg:#f6efdf;--panel:#fffaf0;--panel2:#f1e7d0;--line:#dccfb0;--tx:#3a2f1e;--mut:#85785e;--ac:#b5651d;--ok:#2e7d32;--bad:#b3261e;color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
-*{box-sizing:border-box}html,body{height:100%;margin:0}
+*{box-sizing:border-box}html,body{height:100%;margin:0}\nhtml{-webkit-text-size-adjust:100%;text-size-adjust:100%}
 body{background:var(--bg);color:var(--tx);font:14px/1.4 system-ui,-apple-system,"Segoe UI",sans-serif;display:flex;flex-direction:column}
 button,input,select{font:inherit;color:inherit}
 button{background:var(--panel2);border:1px solid var(--line);border-radius:8px;padding:6px 12px;cursor:pointer}
@@ -126,17 +126,27 @@ dialog .button-list{display:flex;flex-wrap:wrap;gap:7px;margin:8px 0}
 .schedule-table small{display:block;font-size:12px}
 .schedule-table .booked{background:#f2e5cf}
 .class-view td{height:60px;min-width:100px}
-@media(max-width:760px){
+@media screen and (max-width:760px), screen and (max-height:480px) and (pointer:coarse){
+  html,body{height:auto;min-height:100%}
+  body{min-height:100dvh}
   .app-header,.filters{padding:8px 10px}
   .brand{font-size:18px}
-  .filters label{flex:1 1 120px;min-width:105px}
-  .roster{width:100%;max-height:29vh}
-  .roster-top{grid-template-columns:1fr auto;align-items:center;padding:8px 10px}
+  .filters label{flex:1 1 125px;min-width:0}
+  .workspace{display:block;flex:1}
+  .roster{width:100%;border-right:0;border-bottom:1px solid var(--line)}
+  .roster-top{grid-template-columns:minmax(0,1fr) auto;align-items:center;padding:8px 10px}
   .roster-top input{grid-column:1/-1}
-  #roster-list{display:flex;gap:6px}
-  #roster-list .t{min-width:190px}
-  .ws{padding:8px}
-  .schedule-page{padding:8px}
+  #roster-list{display:flex;gap:6px;overflow-x:auto}
+  #roster-list .t{flex:0 0 min(230px,85vw)}
+  .ws,.schedule-page{padding:8px;overflow:visible}
+  .ws .card{padding:12px}
+  .grid-scroll{overscroll-behavior-inline:contain}
+  .grid-scroll .day-label,.viewer-grid th:first-child{
+    position:sticky;left:0;z-index:1;background:var(--panel)
+  }
+}
+@media screen and (max-width:340px){
+  .roster-top{grid-template-columns:1fr}
 }
 @media print{
   @page{size:landscape;margin:9mm}
@@ -178,3 +188,19 @@ dialog .button-list{display:flex;flex-wrap:wrap;gap:7px;margin:8px 0}
 }
 
 .teacher-view-results{max-height:47dvh;overflow:auto;margin-top:8px}
+
+.day-label{display:grid;align-content:center}
+.touch-help{display:none}
+.slot{overflow-wrap:anywhere}
+@media screen and (pointer:coarse){
+  button,.button,.t .ic{min-height:44px}
+  input,select{min-height:44px;font-size:16px}
+  .days input{min-height:0}
+  .days label{min-height:44px;padding-inline:4px}
+  .workspace .grid{--period-min:128px}
+  .workspace .slot.full{padding-right:38px}
+  .workspace .slot .x{min-width:36px;min-height:36px}
+  .teacher-select{cursor:pointer}
+  .pointer-help{display:none}
+  .touch-help{display:inline}
+}

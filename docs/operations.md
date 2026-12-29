@@ -29,6 +29,28 @@ For native development, use Python 3.11 or later, create a virtual environment, 
 5. **Auto-fill** fills ordinary periods for teachers with weekly demand. It puts at most one session per teacher per day in the selected class and reports unmet demand. **Undo** reverses the latest draft change, including a bulk run, and is shared by coordinators.
 6. **Views** opens read-only master and teacher timetables. The master shows each class’s weekly grid. Search the teacher picker by name or display number. Both views use 12-hour time and offer **Print**. **Publish** updates the semester’s read-only schedules together. Existing published addresses continue to work.
 
+## Deploy on Railway
+
+Create an empty application service and a PostgreSQL service in the same Railway project. Use the app service's Dockerfile and set its public domain's target port to 8000. Link this source directory with `railway link` and deploy it with `railway up --service clashofclasses`, using your app service's name.
+
+Set these on the app service. Reference the private PostgreSQL service and use a new Django secret. Replace `Postgres` with the database service name and `your-app.up.railway.app` with the generated hostname.
+
+```dotenv
+DJANGO_DEBUG=0
+DJANGO_SECRET_KEY=<random service secret>
+DJANGO_ALLOWED_HOSTS=your-app.up.railway.app
+DJANGO_CSRF_ORIGINS=https://your-app.up.railway.app
+POSTGRES_HOST=${{Postgres.PGHOST}}
+POSTGRES_PORT=${{Postgres.PGPORT}}
+POSTGRES_DB=${{Postgres.PGDATABASE}}
+POSTGRES_USER=${{Postgres.PGUSER}}
+POSTGRES_PASSWORD=${{Postgres.PGPASSWORD}}
+```
+
+Set the app service's pre-deploy command to `python manage.py migrate --noinput`. Once deployed, run `railway ssh --service clashofclasses` and then `python manage.py create_coordinator coordinator` inside the service. For the demo, also run `python manage.py seed_demo` on a fresh database, sign in at `/login/` and choose **Publish** for the demo semester. Its published master timetable is at `/published/demo-term/`.
+
+[Railway deployment guide](https://docs.railway.com/cli/deploying) · [Pre-deploy commands](https://docs.railway.com/deployments/pre-deploy-command)
+
 ## Deploy on a Docker host
 
 Provision a persistent PostgreSQL database and an HTTPS hostname. Use the Compose commands above on the host with `DJANGO_DEBUG=0`, a generated `DJANGO_SECRET_KEY`, a strong database password, the public hostname in `DJANGO_ALLOWED_HOSTS`, and its HTTPS origin in `DJANGO_CSRF_ORIGINS`. Skip the demo seed for a real timetable. For managed PostgreSQL, set `POSTGRES_HOST` and `POSTGRES_PORT` directly on the application service and run the migration command against that database.

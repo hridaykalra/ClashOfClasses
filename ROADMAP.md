@@ -3,7 +3,7 @@
 1. **Workspace and database migration complete.** Django sign-in, PostgreSQL models, demo data and Editor/Maker are in place. Chromium verified changing a section’s grid and reloading those settings.
 2. **Manual scheduling complete.** Shared teacher identities, assignment import, room and teacher availability, movement and clash feedback are in place. Tests cover partial overlap, back-to-back periods, unchanged source assignments and blocked moves.
 3. **Coordinator tools complete.** Selection, merged labs, workloads, auto-fill, displacement, atomic undo and validated backup restore are in place. Tests cover a collision affecting only the final period of a four-period lab, skipped blank quotas, per-day auto-fill limits, exact undo and legacy restore.
-4. **Publication and deployment package complete.** Draft preview and stable anonymous schedules are in place. PostgreSQL and Chromium verified stale-write handling, draft isolation and publication updates. The app served the last published data under Gunicorn after a PostgreSQL restart. The Compose configuration validated locally. Public hosting remains pending source-upload approval.
+4. **Publication and deployment package complete.** Draft preview and stable anonymous schedules are in place. PostgreSQL and Chromium verified stale-write handling, draft isolation and publication updates. The app served the last published data under Gunicorn after a PostgreSQL restart. The Compose configuration validated locally. See the operations guide to deploy to an authorized Railway project or Docker host.
 
 ## Prototype parity checklist
 

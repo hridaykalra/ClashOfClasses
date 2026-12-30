@@ -9,7 +9,16 @@ def sign_in(page, base, username, password):
     page.get_by_label("Username").fill(username)
     page.get_by_label("Password").fill(password)
     page.get_by_role("button", name="Sign in", exact=True).click()
-    expect(page.locator("#section")).to_have_value("cse-a")
+    select_demo_scope(page)
+
+
+def select_demo_scope(page):
+    expect(page.locator("#academic-year")).to_have_value("")
+    for field, label in (
+        ("academic-year", "2026-27"), ("term", "Semester II"),
+        ("branch", "Computer Science"), ("year", "Second Year"), ("section", "CSE-A"),
+    ):
+        page.locator(f"#{field}").select_option(label=label)
 
 
 def slot(page, day, period):

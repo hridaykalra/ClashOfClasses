@@ -204,3 +204,26 @@ dialog .button-list{display:flex;flex-wrap:wrap;gap:7px;margin:8px 0}
   .pointer-help{display:none}
   .touch-help{display:inline}
 }
+
+.student-entry{justify-content:center;width:100%;margin-top:9px}
+.student-search{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,140px),1fr));gap:8px;align-items:end;margin-top:10px}
+.student-search label{min-width:0;margin:0}
+.student-search select{display:block;margin-top:3px}
+.student-search button{width:100%}
+.student-results{max-width:1600px;margin-inline:auto}
+.student-count{margin:0 0 8px}
+.student-result-heading,.student-controls,.student-pagination{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap}
+.student-controls{justify-content:flex-start}
+.student-pagination{justify-content:center}
+@media screen and (max-width:420px){.student-search{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.student-preview{width:min(1180px,calc(100vw - 24px))}
+.student-preview h2{margin:0}
+.student-preview .preview-toolbar{position:sticky;top:0;z-index:2;background:var(--panel);padding-bottom:5px}
+.student-preview .viewer-scroll{margin-top:12px}
+@media print{
+  body.print-student-view > :not(#student-preview){display:none!important}
+  body.print-student-view #student-preview[open]{display:block!important;position:static;width:100%;max-width:none;max-height:none;overflow:visible;border:0;background:white;padding:0;margin:0;inset:auto}
+  body.print-student-view #student-preview::backdrop{display:none}
+  body.print-student-view .preview-toolbar{position:static;background:white}
+  body.print-student-view .preview-toolbar .student-controls{display:none}
+}

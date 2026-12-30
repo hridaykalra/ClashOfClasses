@@ -129,36 +129,22 @@ async function write(action, data = {}, anchor = null) {
     }
 }
 
-function populate(id, rows, selected, empty = "None") {
-    $(id).innerHTML = rows.length ? rows.map(([key, label]) => option(key, label, selected)).join("")
-        : option("", empty, "");
-    $(id).disabled = !rows.length;
-}
-
-function selectScope(id, rows, current, empty, {label = "name", ready = new Set()} = {}) {
+function selectScope(id, rows, current, label = "name") {
     const sorted = [...rows].sort((a,b) => a[label].localeCompare(b[label], undefined, {numeric:true}));
-    const next = sorted.some((row) => row.id === current) ? current
-        : (sorted.find((row) => ready.has(row.id)) || sorted[0])?.id;
-    populate(id, sorted.map((row) => [row.id,row[label]]), next, empty);
+    const next = sorted.some((row) => row.id === current) ? current : "";
+    $(id).innerHTML = option("", "Select…", next) + sorted.map((row) => option(row.id,row[label],next)).join("");
+    $(id).disabled = !rows.length;
     return next;
 }
 
 function renderScope() {
-    // Restore the semester saved by older versions of the workspace, when it still exists.
+    // Keep an explicit selection made earlier in this browser tab.
     academicYear ??= get("terms", term)?.academic_year_id;
-    const populatedYears = new Set(draft().sections.map((s) => s.group_id));
-    const populatedBranches = new Set(draft().groups.filter((g) => populatedYears.has(g.id)).map((g) => g.branch_id));
-    const populatedSemesters = new Set(draft().branches.filter((b) => populatedBranches.has(b.id)).map((b) => b.term_id));
-    const populatedAcademicYears = new Set(draft().terms.filter((t) => populatedSemesters.has(t.id)).map((t) => t.academic_year_id));
-    academicYear = selectScope("academic-year", draft().academic_years, academicYear, "No academic years",
-        {ready:populatedAcademicYears});
-    term = selectScope("term", draft().terms.filter((t) => t.academic_year_id === academicYear), term, "No semesters",
-        {ready:populatedSemesters});
-    branch = selectScope("branch", draft().branches.filter((b) => b.term_id === term), branch, "No branches",
-        {ready:populatedBranches});
-    year = selectScope("year", draft().groups.filter((g) => g.branch_id === branch), year, "No years",
-        {label:"year",ready:populatedYears});
-    sectionId = selectScope("section", draft().sections.filter((s) => s.group_id === year), sectionId, "No classes");
+    academicYear = selectScope("academic-year", draft().academic_years, academicYear);
+    term = selectScope("term", draft().terms.filter((t) => t.academic_year_id === academicYear), term);
+    branch = selectScope("branch", draft().branches.filter((b) => b.term_id === term), branch);
+    year = selectScope("year", draft().groups.filter((g) => g.branch_id === branch), year, "year");
+    sectionId = selectScope("section", draft().sections.filter((s) => s.group_id === year), sectionId);
     try {
         sessionStorage.setItem("timetable-scope", JSON.stringify({academicYear,term,branch,year,sectionId,mode}));
     } catch {
@@ -283,14 +269,19 @@ function gridMarkup(row) {
 
 function emptyWorkspace() {
     const [action, label, message] = !academicYear
-        ? ["new-academic-year", "Add academic year", "Create an academic year to start a timetable."]
+        ? ["new-academic-year", "Add academic year", $("academic-year").disabled
+            ? "Create an academic year to start a timetable." : "Choose an academic year or add a new one."]
         : !term
-        ? ["new-term", "Add semester", "This academic year has no semesters yet."]
+        ? ["new-term", "Add semester", $("term").disabled
+            ? "This academic year has no semesters yet." : "Choose a semester or add a new one."]
         : !branch
-        ? ["new-branch", "Add branch", "This semester has no branches yet."]
+        ? ["new-branch", "Add branch", $("branch").disabled
+            ? "This semester has no branches yet." : "Choose a branch or add a new one."]
         : !year
-        ? ["new-group", "Add year", "This branch has no years yet."]
-        : ["new-section", "Add class", "This year has no classes yet."];
+        ? ["new-group", "Add year", $("year").disabled
+            ? "This branch has no years yet." : "Choose a year or add a new one."]
+        : ["new-section", "Add class", $("section").disabled
+            ? "This year has no classes yet." : "Choose a class or add a new one."];
     return `<div class="card empty"><h1>${mode === "edit" ? "Set up a class timetable" : "Start a class timetable"}</h1>
         <p>${message}</p>${btn(action,label,'class="pri"')}</div>`;
 }
@@ -470,14 +461,14 @@ function renameSection(duplicate) {
     const row = section();
     modal(duplicate ? "Duplicate class" : "Rename class", `
       ${duplicate ? '<p class="hint">Copies the roster and day settings. The new grid starts empty.</p>' : ""}
-      ${field("name","Class name",duplicate ? `${row.name} (copy)` : row.name,"text","required maxlength=120")}`,
+      ${field("name","Class name",duplicate ? "" : row.name,"text","required maxlength=120")}`,
     (v) => write("section",{section:sectionId,name:v.name,duplicate}), duplicate ? "Duplicate" : "Rename");
 }
 
 function roomDialog(id) {
     const r = get("rooms",id);
     modal(r ? "Edit room" : "Add room", `${field("name","Room name",r?.name,"text","required maxlength=120")}
-      ${field("capacity","Capacity",r?.capacity ?? 0,"number","required min=0 max=100000")}
+      ${field("capacity","Capacity",r?.capacity,"number","min=0 max=100000")}
       ${r ? btn("remove-room","Remove room",`class="dng" data-id="${esc(id)}"`) : ""}`,
     (v) => write("room",{id,name:v.name,capacity:Number(v.capacity)}));
 }

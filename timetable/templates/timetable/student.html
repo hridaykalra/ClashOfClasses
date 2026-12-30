@@ -1,0 +1,84 @@
+{% extends "timetable/base.html" %}
+{% load static %}
+{% block title %}Student timetables · ClashOFClasses{% endblock %}
+{% block body %}
+<header class="app-header">
+  <div class="brand"><span class="brand-icon" aria-hidden="true">▦</span> ClashOFClasses</div>
+  <a class="button" href="{% url 'login' %}">Coordinator login</a>
+</header>
+<main class="schedule-page student-page">
+  <section class="card view-heading">
+    <h1>Student timetables</h1>
+    <form method="get" id="student-search" class="student-search">
+      <input type="hidden" name="search" value="1">
+      {% for field in fields %}
+        <label for="student-{{ field.name }}">{{ field.label }}
+          <select name="{{ field.name }}" id="student-{{ field.name }}" aria-label="{{ field.label }}">
+            <option value="">Any</option>
+            {% for option in field.options %}
+              <option value="{{ option }}" {% if option == field.value %}selected{% endif %}>{{ option }}</option>
+            {% endfor %}
+          </select>
+        </label>
+      {% endfor %}
+      <button class="pri" type="submit">Search</button>
+    </form>
+  </section>
+  {% if searched %}
+    <div class="student-results">
+      <p class="hint student-count">{{ page.paginator.count }} timetable{{ page.paginator.count|pluralize }} found</p>
+      {% for result in results %}
+        <section class="card readonly-card student-result">
+          <div class="student-result-heading">
+            <div>
+              <p class="hint student-scope">{{ result.scope.academic_year }} · {{ result.scope.semester }}</p>
+              <h2 class="student-title">{{ result.grid.title }}</h2>
+            </div>
+            <div class="student-controls">
+              <a class="button" data-student-open href="{{ result.url }}">Open timetable</a>
+              <button type="button" data-student-print hidden>Print</button>
+            </div>
+          </div>
+          <div class="student-grid">
+            {% include "timetable/_readonly_grid.html" with grid=result.grid %}
+          </div>
+          <a href="{{ result.pdf_url }}" data-student-pdf hidden>Export as PDF</a>
+          <noscript><a href="{{ result.pdf_url }}">Download PDF</a></noscript>
+        </section>
+      {% empty %}
+        <section class="card readonly-card"><p>No published timetables match these filters.</p></section>
+      {% endfor %}
+      {% if page.has_other_pages %}
+        <nav class="student-pagination" aria-label="Timetable result pages">
+          {% if page.has_previous %}<a class="button" href="{% querystring page=page.previous_page_number %}">Previous</a>{% endif %}
+          <span>Page {{ page.number }} of {{ page.paginator.num_pages }}</span>
+          {% if page.has_next %}<a class="button" href="{% querystring page=page.next_page_number %}">Next</a>{% endif %}
+        </nav>
+      {% endif %}
+    </div>
+  {% endif %}
+</main>
+<dialog id="student-preview" class="student-preview" aria-labelledby="student-preview-title">
+  <div class="student-result-heading preview-toolbar">
+    <div>
+      <p class="hint" id="student-preview-scope"></p>
+      <h2 id="student-preview-title"></h2>
+    </div>
+    <div class="student-controls">
+      <button type="button" id="student-preview-print">Print</button>
+      <button type="button" id="student-preview-close">Close</button>
+    </div>
+  </div>
+  <div id="student-preview-grid"></div>
+</dialog>
+<dialog id="student-print-options" aria-labelledby="student-print-title">
+  <h2 id="student-print-title">Print timetable</h2>
+  <div class="student-controls">
+    <button class="pri" type="button" id="student-printer">Print via printer</button>
+    <a class="button" id="student-export">Export as PDF</a>
+    <button type="button" id="student-print-close">Cancel</button>
+  </div>
+</dialog>
+{{ catalog|json_script:"student-catalog" }}
+<script type="module" src="{% static 'timetable/student.js' %}"></script>
+{% endblock %}

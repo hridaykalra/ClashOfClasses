@@ -10,6 +10,7 @@
       {% if next %}<input type="hidden" name="next" value="{{ next }}">{% endif %}
       <button class="pri" type="submit">Sign in</button>
     </form>
+    <a class="button student-entry" href="{% url 'student_timetables' %}">Student login</a>
   </section>
 </main>
 {% endblock %}

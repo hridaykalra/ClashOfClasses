@@ -3,6 +3,8 @@ import os
 
 from playwright.sync_api import expect, sync_playwright
 
+from browser import select_demo_scope
+
 
 def choose(page, field, label):
     page.locator(f"#{field}").select_option(label=label)
@@ -53,7 +55,7 @@ def run():
         page.get_by_label("Username").fill(username)
         page.get_by_label("Password").fill(password)
         page.get_by_role("button", name="Sign in", exact=True).click()
-        expect(page.locator("#section")).to_have_value("cse-a")
+        select_demo_scope(page)
 
         manage(page, "+ Academic year", "Academic year name", "2024-25", "Create academic year")
         empty_scope(page, "This academic year has no semesters yet.")
@@ -134,8 +136,15 @@ def run():
         manage(page, "+ Semester", "Semester name", "Semester II", "Create semester")
         expect(page.locator("#branch")).to_be_disabled()
         choose(page, "term", "Semester I")
+        expect(page.locator("#branch")).to_have_value("")
+        choose(page, "branch", "Engineering")
+        choose(page, "year", "First Year")
+        choose(page, "section", "A")
         expect(page.locator("#section")).to_have_value(second_class)
         choose(page, "academic-year", "2024-25")
+        for field, label in (("term", "Semester I"), ("branch", "Engineering"),
+                             ("year", "First Year"), ("section", "A")):
+            choose(page, field, label)
         expect(page.locator("#section")).to_have_value(first_class)
         expect(page.get_by_role("combobox", name="Branch", exact=True).locator("option:checked")).to_have_text("Engineering")
         expect(page.locator("#roster-list")).to_contain_text("Scope Test Teacher")
@@ -148,7 +157,9 @@ def run():
         )
         touch = mobile_editor.new_page()
         touch.goto(base)
-        choose(touch, "academic-year", "2024-25")
+        for field, label in (("academic-year", "2024-25"), ("term", "Semester I"),
+                             ("branch", "Engineering"), ("year", "First Year"), ("section", "A")):
+            choose(touch, field, label)
         expect(touch.locator("#section")).to_have_value(first_class)
         touch.locator(".slot:not(.full)").first.tap()
         expect(touch.get_by_role("heading", name="Free teachers", exact=False)).to_be_visible()

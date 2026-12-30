@@ -3,6 +3,8 @@ import os
 
 from playwright.sync_api import expect, sync_playwright
 
+from browser import select_demo_scope
+
 
 def no_page_overflow(page):
     assert page.evaluate("document.documentElement.scrollWidth <= window.innerWidth + 1"), page.url
@@ -17,7 +19,7 @@ def test_device(browser, options, base, username, password, touch):
     page.get_by_label("Username").fill(username)
     page.get_by_label("Password").fill(password)
     page.get_by_role("button", name="Sign in", exact=True).click()
-    expect(page.locator("#section")).to_have_value("cse-a")
+    select_demo_scope(page)
     no_page_overflow(page)
     if touch:
         expect(page.locator(".touch-help")).to_be_visible()
@@ -55,7 +57,7 @@ def test_device(browser, options, base, username, password, touch):
     for path in ("", "class/cse-a/", "teacher/sharma/"):
         response = reader.goto(base + "/published/demo-term/" + path)
         assert response and response.ok, path
-        expect(reader.get_by_text("Data Structures", exact=True)).to_be_visible()
+        expect(reader.locator(".viewer-grid").get_by_text("Dr. A. Sharma", exact=True).first).to_be_visible()
         expect(reader.get_by_role("button", name="Print")).to_be_visible()
         no_page_overflow(reader)
     if options.get("viewport", {}).get("width", 1000) < 760:

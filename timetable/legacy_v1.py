@@ -3,16 +3,19 @@ import re
 from uuid import NAMESPACE_URL, uuid5
 
 
+def split_term_name(name):
+    match = re.fullmatch(r"(\d{4})\s*[-–—]\s*(\d{2}|\d{4})\s*[·:]\s*(.+)", name)
+    if not match:
+        return "Imported schedules", name.strip()
+    start, end, semester = match.groups()
+    return f"{start}-{end[-2:]}", semester.strip()
+
+
 def convert_v1(draft):
     academic_years = {}
     terms = []
     for row in draft["terms"]:
-        match = re.fullmatch(r"(\d{4})\s*[-–—]\s*(\d{2}|\d{4})\s*[·:]\s*(.+)", row["name"])
-        if match:
-            start, end, semester = match.groups()
-            label = f"{start}-{end[-2:]}"
-        else:
-            label, semester = "Imported schedules", row["name"]
+        label, semester = split_term_name(row["name"])
         year = academic_years.get(label)
         if year is None:
             year = {"id": uuid5(NAMESPACE_URL, f"clashofclasses/legacy/year/{label}").hex, "name": label}

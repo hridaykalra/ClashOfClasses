@@ -12,7 +12,7 @@ from django.test import Client, SimpleTestCase, TestCase, TransactionTestCase
 
 from .actions import new_session, place
 from .management.commands.seed_demo import demo
-from .models import Workspace
+from .models import Publication, Workspace
 from .repository import read_draft, store_draft
 from .scheduling import Candidate, Problem, Schedule, auto_fill, check, overlaps
 
@@ -308,6 +308,53 @@ class CoordinatorTests(TestCase):
         self.assertContains(teacher, "Data Structures")
         self.assertContains(teacher, "Algorithms")
         self.assertNotContains(teacher, "Computer Networks")
+
+    def test_student_search_filters_only_published_class_timetables(self):
+        self.write("publish", term="demo-term")
+        demo = Publication.objects.get(term_key="demo-term").data
+        earlier = deepcopy(demo)
+        earlier["term"] = {"id": "previous-semester", "name": "2025–26 · Semester I"}
+        earlier["sections"] = [earlier["sections"][0] | {"name": "ECE-A", "branch": "Electronics"}]
+        Publication.objects.create(term_key="previous-semester", revision=1, data=earlier)
+        self.write("lecture", id="intro", subject="Unpublished replacement")
+        guest = Client()
+        start = guest.get("/student/")
+        self.assertContains(start, "Student timetables")
+        self.assertNotContains(start, 'class="viewer-grid"')
+        params = {"search": "1"}
+
+        def count(expected):
+            response = guest.get("/student/", params)
+            self.assertContains(response, 'class="viewer-grid"', count=expected)
+            self.assertNotContains(response, "Unpublished replacement")
+            return response
+
+        count(3)
+        params["academic_year"] = "2025-26"
+        self.assertContains(count(1), "Electronics")
+        params["academic_year"] = "2026-27"
+        count(2)
+        params["semester"] = "Semester II"
+        params["branch"] = "Computer Science"
+        params["year"] = "Second Year"
+        count(2)
+        params["section"] = "CSE-A"
+        self.assertContains(count(1), "Data Structures")
+        params["semester"] = "Semester I"
+        self.assertContains(count(0), "No published timetables match")
+        self.assertEqual(guest.post("/student/").status_code, 405)
+
+    def test_student_pdf_is_a_download_of_an_exact_published_class(self):
+        guest = Client()
+        url = "/published/demo-term/class/cse-a/pdf/"
+        self.assertEqual(guest.get(url).status_code, 404)
+        self.write("publish", term="demo-term")
+        response = guest.get(url)
+        self.assertEqual(response.status_code, 200)
+        self.assertEqual(response.headers["Content-Type"], "application/pdf")
+        self.assertIn("attachment", response.headers["Content-Disposition"])
+        self.assertTrue(b"".join(response.streaming_content).startswith(b"%PDF-"))
+        self.assertEqual(guest.get("/published/demo-term/class/nonexistent/pdf/").status_code, 404)
 
     def test_demo_bootstrap_is_idempotent_and_preserves_existing_credentials(self):
         self.user.username = "fixture-coordinator"

@@ -27,12 +27,7 @@ export function periods(grid) {
 export function color(id) {
     return [...id].reduce((n, c) => (n * 31 + c.charCodeAt(0)) % 360, 0);
 }
-export function modal(title, content, onSubmit, label = "Save") {
-    const dialog = $("dialog");
-    dialog.innerHTML = `<h2 id="dialog-title">${esc(title)}</h2><form>${content}
-        <p class="error" role="alert" hidden></p>
-        <div class="acts"><button type="button" data-close>${onSubmit ? "Cancel" : "Close"}</button>
-        ${onSubmit ? `<button type="submit" class="pri">${esc(label)}</button>` : ""}</div></form>`;
+export function dismissOnBackdrop(dialog) {
     dialog.onclick = (event) => {
         if (event.target !== dialog) return;
         const {left, right, top, bottom} = dialog.getBoundingClientRect();
@@ -40,6 +35,14 @@ export function modal(title, content, onSubmit, label = "Save") {
             dialog.close();
         }
     };
+}
+export function modal(title, content, onSubmit, label = "Save") {
+    const dialog = $("dialog");
+    dialog.innerHTML = `<h2 id="dialog-title">${esc(title)}</h2><form>${content}
+        <p class="error" role="alert" hidden></p>
+        <div class="acts"><button type="button" data-close>${onSubmit ? "Cancel" : "Close"}</button>
+        ${onSubmit ? `<button type="submit" class="pri">${esc(label)}</button>` : ""}</div></form>`;
+    dismissOnBackdrop(dialog);
     const form = dialog.querySelector("form");
     dialog.querySelector("[data-close]").onclick = () => dialog.close();
     form.onsubmit = async (event) => {

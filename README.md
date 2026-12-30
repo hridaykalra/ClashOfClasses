@@ -6,7 +6,7 @@ ClashOFClasses is a Django and PostgreSQL app for college timetables. Coordinato
 - Set working days, lecture periods, lunch and a default room in Editor.
 - Assign teachers and rooms in Maker. The app checks overlapping bookings and shows the conflicting class and time.
 - Import teachers from the shared directory, set weekly targets, auto-fill lectures and merge periods for labs.
-- Preview and print class, master and teacher grids. Published schedules stay separate from draft changes.
+- Preview and print class, master and teacher grids. Students can search published classes and download a timetable PDF.
 - Undo draft changes and export or restore JSON backups.
 
 ## Run locally
